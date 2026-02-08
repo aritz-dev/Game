@@ -18,17 +18,17 @@ int main()
 
 	//3.- Create Window & renderer
 	SDL_Window* window = SDL_CreateWindow(NULL, 1000, 1000, SDL_WINDOW_RESIZABLE);
-	SDL_Renderer*renderer= SDL_CreateRenderer(window, NULL);
-	
+	SDL_Renderer* renderer = SDL_CreateRenderer(window, NULL);
+
 	//4.-Init Structs
 	SDL_FRect rect = { 0.0f,0.0f,100.0f,100.0f };
 	SDL_Event event;
-	
+
 	// 5.- Init timers and time varibales
 	Uint64 previousTicks = SDL_GetPerformanceCounter();//ticks
 	Uint64 ticksStartOfFrame = 0;
 	float deltaTime = 0;
-	double frequency = SDL_GetPerformanceFrequency(); //ticks/seg
+	Uint64 frequency = SDL_GetPerformanceFrequency(); //ticks/seg
 
 	int nFrames = 0;
 	float sumDeltaTime = 0.0f;
@@ -37,7 +37,7 @@ int main()
 	const float TARGET_FRAME_TIME = 1.0f / 144.0f;
 	Uint64 ticksEndOfFrame = 0;
 	float frameTime = 0.0f;
-	
+	const double ticksToSeconds = 1.0 / (double)frequency;
 
 	//======================================
 	// LOOP
@@ -45,25 +45,25 @@ int main()
 	while (true) {
 		//1.-Handle time
 		ticksStartOfFrame = SDL_GetPerformanceCounter();
-		deltaTime = (float)(ticksStartOfFrame - previousTicks)/frequency;
+		deltaTime = (float)(ticksStartOfFrame - previousTicks) * ticksToSeconds;
 		previousTicks = ticksStartOfFrame;
 
 		nFrames++;
 		sumDeltaTime += deltaTime;
 
-		if (sumDeltaTime>=1.0f) {
+		if (sumDeltaTime >= 1.0f) {
 			currentFPS = nFrames / sumDeltaTime;
-			printf("FPS: %f\n",currentFPS);
+			printf("FPS: %f\n", currentFPS);
 			nFrames = 0;
 			sumDeltaTime = 0;
 		}
-		
+
 		//2.- Handle events
-		while (SDL_PollEvent(&event)) { 
+		while (SDL_PollEvent(&event)) {
 			switch (event.type) {
-				case SDL_EVENT_QUIT:
-					goto CLEANUP;
-					break;
+			case SDL_EVENT_QUIT:
+				goto CLEANUP;
+				break;
 			}
 		}
 		//3.- Handle State
@@ -73,16 +73,20 @@ int main()
 
 		directionX = key_states[SDL_SCANCODE_D] - key_states[SDL_SCANCODE_A];
 		directionY = key_states[SDL_SCANCODE_S] - key_states[SDL_SCANCODE_W];
-		
+
 
 		//4.-Update Game state
-		lengthVector = SDL_sqrtf((directionX* directionX) + (directionY* directionY));
-		if (lengthVector > 0) {
-			directionX /= lengthVector;
-			directionY /= lengthVector;
+
+		if (directionX != 0.0f || directionY != 0.0f) {
+			float inverseSquareRoot = 1.0f / SDL_sqrtf((directionX * directionX) + (directionY * directionY));
+			directionX *= inverseSquareRoot;
+			directionY *= inverseSquareRoot;
+
+			float displacement = speed * deltaTime;
+			rect.x += directionX * displacement;
+			rect.y += directionY * displacement;
 		}
-		rect.x += directionX *speed * deltaTime;
-		rect.y += directionY * speed* deltaTime;
+
 
 		//5.- Render
 		SDL_SetRenderDrawColor(renderer, 100, 100, 100, 100);
@@ -101,7 +105,8 @@ int main()
 			SDL_Delay(delayMS);
 		}
 	}
-	
+
+
 CLEANUP:
 	//======================================
 	// CLEANUP

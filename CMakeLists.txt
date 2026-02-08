@@ -12,7 +12,7 @@ endif()
 project ("Game")
 
 # Agregue un origen al ejecutable de este proyecto.
-add_executable (Game "Game.cpp"  )
+add_executable (Game "src/Game.cpp"   "src/Main.cpp" "src/Game.h" "src/Renderer.cpp" "src/Renderer.h" "src/Timer.cpp" "src/Timer.h" "src/Player.cpp" "src/Player.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET Game PROPERTY CXX_STANDARD 20)
